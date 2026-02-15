@@ -1,0 +1,350 @@
+syntax = "proto3";
+
+option csharp_namespace = "OsEngine.Api.Protos";
+
+package osengine;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// =================== Server Management ===================
+
+service ServerManagement {
+  rpc GetAvailableServerTypes(google.protobuf.Empty) returns (ServerTypeList);
+  rpc GetServers(google.protobuf.Empty) returns (ServerList);
+  rpc CreateServer(CreateServerRequest) returns (ServerInfo);
+  rpc ConnectServer(ServerIdRequest) returns (StatusResponse);
+  rpc DisconnectServer(ServerIdRequest) returns (StatusResponse);
+  rpc GetServerStatus(ServerIdRequest) returns (ServerStatusResponse);
+  rpc SetServerParameter(SetParameterRequest) returns (StatusResponse);
+  rpc GetServerParameters(ServerIdRequest) returns (ParameterList);
+}
+
+service MarketData {
+  rpc GetSecurities(ServerIdRequest) returns (SecurityList);
+  rpc SubscribeSecurity(SubscribeRequest) returns (StatusResponse);
+  rpc GetCandleHistory(CandleHistoryRequest) returns (CandleList);
+  rpc StreamCandles(SubscribeRequest) returns (stream CandleUpdate);
+  rpc StreamTrades(SubscribeRequest) returns (stream TradeUpdate);
+  rpc StreamMarketDepth(SubscribeRequest) returns (stream MarketDepthUpdate);
+}
+
+service OrderExecution {
+  rpc PlaceOrder(PlaceOrderRequest) returns (OrderResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (StatusResponse);
+  rpc CancelAllOrders(ServerIdRequest) returns (StatusResponse);
+  rpc GetActiveOrders(ServerIdRequest) returns (OrderList);
+  rpc StreamOrderUpdates(ServerIdRequest) returns (stream OrderUpdate);
+  rpc StreamMyTrades(ServerIdRequest) returns (stream MyTradeUpdate);
+}
+
+service PortfolioService {
+  rpc GetPortfolios(ServerIdRequest) returns (PortfolioList);
+  rpc StreamPortfolioUpdates(ServerIdRequest) returns (stream PortfolioUpdate);
+}
+
+service BotManagement {
+  rpc GetAvailableStrategies(google.protobuf.Empty) returns (StrategyList);
+  rpc CreateBot(CreateBotRequest) returns (BotInfo);
+  rpc DeleteBot(BotIdRequest) returns (StatusResponse);
+  rpc StartBot(BotIdRequest) returns (StatusResponse);
+  rpc StopBot(BotIdRequest) returns (StatusResponse);
+  rpc GetBotPositions(BotIdRequest) returns (PositionList);
+  rpc SetBotParameter(SetBotParameterRequest) returns (StatusResponse);
+}
+
+// =================== Messages ===================
+
+message StatusResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ServerIdRequest {
+  int32 server_id = 1;
+}
+
+message BotIdRequest {
+  string bot_id = 1;
+}
+
+// --- Server Types ---
+
+message ServerTypeInfo {
+  string name = 1;
+  string display_name = 2;
+  bool is_trade_server = 3;
+  bool supports_market_orders = 4;
+  bool supports_multiple_instances = 5;
+}
+
+message ServerTypeList {
+  repeated ServerTypeInfo types = 1;
+}
+
+// --- Server ---
+
+message ServerInfo {
+  int32 id = 1;
+  string server_type = 2;
+  string display_name = 3;
+  string status = 4;
+  repeated ParameterInfo parameters = 5;
+}
+
+message ServerList {
+  repeated ServerInfo servers = 1;
+}
+
+message CreateServerRequest {
+  string server_type = 1;
+  int32 unique_num = 2;
+}
+
+message ServerStatusResponse {
+  int32 server_id = 1;
+  string status = 2;
+  google.protobuf.Timestamp server_time = 3;
+}
+
+message SetParameterRequest {
+  int32 server_id = 1;
+  string parameter_name = 2;
+  string parameter_value = 3;
+}
+
+message ParameterInfo {
+  string name = 1;
+  string value = 2;
+  string type = 3;
+}
+
+message ParameterList {
+  repeated ParameterInfo parameters = 1;
+}
+
+// --- Securities ---
+
+message SecurityInfo {
+  string name = 1;
+  string name_full = 2;
+  string name_class = 3;
+  string name_id = 4;
+  string exchange = 5;
+  double price_step = 6;
+  double lot = 7;
+  string state = 8;
+}
+
+message SecurityList {
+  repeated SecurityInfo securities = 1;
+}
+
+message SubscribeRequest {
+  int32 server_id = 1;
+  string security_name = 2;
+  string time_frame = 3;
+}
+
+// --- Candles ---
+
+message CandleData {
+  google.protobuf.Timestamp time_start = 1;
+  double open = 2;
+  double high = 3;
+  double low = 4;
+  double close = 5;
+  double volume = 6;
+}
+
+message CandleUpdate {
+  string security_name = 1;
+  string time_frame = 2;
+  CandleData candle = 3;
+  bool is_complete = 4;
+}
+
+message CandleList {
+  repeated CandleData candles = 1;
+}
+
+message CandleHistoryRequest {
+  int32 server_id = 1;
+  string security_name = 2;
+  string time_frame = 3;
+  google.protobuf.Timestamp start_time = 4;
+  google.protobuf.Timestamp end_time = 5;
+  int32 candle_count = 6;
+}
+
+// --- Trades ---
+
+message TradeData {
+  string id = 1;
+  double price = 2;
+  double volume = 3;
+  string side = 4;
+  google.protobuf.Timestamp time = 5;
+}
+
+message TradeUpdate {
+  string security_name = 1;
+  TradeData trade = 2;
+}
+
+// --- Market Depth ---
+
+message MarketDepthLevel {
+  double price = 1;
+  double volume = 2;
+}
+
+message MarketDepthUpdate {
+  string security_name = 1;
+  repeated MarketDepthLevel bids = 2;
+  repeated MarketDepthLevel asks = 3;
+  google.protobuf.Timestamp time = 4;
+}
+
+// --- Orders ---
+
+message PlaceOrderRequest {
+  int32 server_id = 1;
+  string security_name = 2;
+  string portfolio_number = 3;
+  string side = 4;
+  double price = 5;
+  double volume = 6;
+  string order_type = 7;
+  string comment = 8;
+}
+
+message OrderData {
+  int32 number_user = 1;
+  string number_market = 2;
+  string security_name = 3;
+  string portfolio_number = 4;
+  string side = 5;
+  double price = 6;
+  double price_real = 7;
+  double volume = 8;
+  double volume_execute = 9;
+  string state = 10;
+  string order_type = 11;
+  string comment = 12;
+  google.protobuf.Timestamp time_create = 13;
+  google.protobuf.Timestamp time_done = 14;
+}
+
+message OrderResponse {
+  bool success = 1;
+  string message = 2;
+  OrderData order = 3;
+}
+
+message OrderUpdate {
+  OrderData order = 1;
+}
+
+message OrderList {
+  repeated OrderData orders = 1;
+}
+
+message CancelOrderRequest {
+  int32 server_id = 1;
+  int32 order_number_user = 2;
+}
+
+// --- My Trades ---
+
+message MyTradeData {
+  string number_trade = 1;
+  string number_order_parent = 2;
+  string security_name = 3;
+  string side = 4;
+  double price = 5;
+  double volume = 6;
+  google.protobuf.Timestamp time = 7;
+}
+
+message MyTradeUpdate {
+  MyTradeData trade = 1;
+}
+
+// --- Portfolio ---
+
+message PortfolioData {
+  string number = 1;
+  double value_begin = 2;
+  double value_current = 3;
+  double value_blocked = 4;
+  repeated PositionOnBoardData positions = 5;
+}
+
+message PositionOnBoardData {
+  string security_name = 1;
+  double value_begin = 2;
+  double value_current = 3;
+  double value_blocked = 4;
+}
+
+message PortfolioList {
+  repeated PortfolioData portfolios = 1;
+}
+
+message PortfolioUpdate {
+  PortfolioData portfolio = 1;
+}
+
+// --- Positions ---
+
+message PositionData {
+  int32 number = 1;
+  string security_name = 2;
+  string direction = 3;
+  string state = 4;
+  double entry_price = 5;
+  double exit_price = 6;
+  double max_volume = 7;
+  double current_volume = 8;
+  double profit_portfolio = 9;
+  double profit_percent = 10;
+  double stop_order_price = 11;
+  double profit_order_price = 12;
+  google.protobuf.Timestamp open_time = 13;
+  google.protobuf.Timestamp close_time = 14;
+}
+
+message PositionList {
+  repeated PositionData positions = 1;
+}
+
+// --- Bot Management ---
+
+message StrategyInfo {
+  string name = 1;
+  string description = 2;
+}
+
+message StrategyList {
+  repeated StrategyInfo strategies = 1;
+}
+
+message CreateBotRequest {
+  string strategy_name = 1;
+  string instance_name = 2;
+}
+
+message BotInfo {
+  string id = 1;
+  string strategy_name = 2;
+  string instance_name = 3;
+  bool is_active = 4;
+  repeated ParameterInfo parameters = 5;
+}
+
+message SetBotParameterRequest {
+  string bot_id = 1;
+  string parameter_name = 2;
+  string parameter_value = 3;
+}

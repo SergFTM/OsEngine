@@ -1,0 +1,161 @@
+<Window x:Class="OsEngine.OsTrader.Gui.BotTradeAnalyzerUi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Trade Analyzer" Height="900" Width="1400"
+        Style="{StaticResource WindowStyleCanResize}"
+        WindowStartupLocation="CenterScreen"
+        MinWidth="900" MinHeight="600"
+        Icon="/Images/OsLogo.ico">
+    <Grid Name="GridPrime">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Control Bar -->
+        <Grid Grid.Row="0" Margin="10,8,10,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Label Grid.Column="0" Content="Bot:" VerticalAlignment="Center" FontWeight="Bold"/>
+            <ComboBox Grid.Column="1" Name="ComboBoxBotSelector" VerticalAlignment="Center" Height="24"/>
+
+            <Label Grid.Column="2" Content="Tab:" VerticalAlignment="Center" FontWeight="Bold" Margin="5,0,0,0"/>
+            <ComboBox Grid.Column="3" Name="ComboBoxTabSelector" VerticalAlignment="Center" Height="24"/>
+
+            <Label Grid.Column="5" Content="Server:" VerticalAlignment="Center" Foreground="Gray"/>
+            <Label Grid.Column="6" Name="LabelServerInfo" Content="-" VerticalAlignment="Center"/>
+
+            <Label Grid.Column="8" Content="Security:" VerticalAlignment="Center" Foreground="Gray"/>
+            <Label Grid.Column="9" Name="LabelSecurityInfo" Content="-" VerticalAlignment="Center"/>
+
+            <Label Grid.Column="11" Content="TF:" VerticalAlignment="Center" Foreground="Gray"/>
+            <Label Grid.Column="12" Name="LabelTimeFrameInfo" Content="-" VerticalAlignment="Center"/>
+
+            <Button Grid.Column="14" Name="ButtonRefresh" Content="Refresh" Width="80" Height="24" VerticalAlignment="Center" Click="ButtonRefresh_Click"/>
+        </Grid>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="380" MinWidth="280"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Chart Area -->
+            <Grid Grid.Column="0" Name="GridChartArea" Margin="5,0,0,5">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="23"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Name="GridChartControlPanel"/>
+                <Grid Grid.Row="1">
+                    <Rectangle Name="RectChart"/>
+                    <Grid Name="GridChart"/>
+                    <WindowsFormsHost Name="HostChart" Margin="0,0,0,0"/>
+                </Grid>
+            </Grid>
+
+            <!-- Splitter -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#FF333333"/>
+
+            <!-- Right Stats Panel -->
+            <Grid Grid.Column="2" Margin="0,0,5,5">
+                <TabControl Name="TabControlStats" BorderThickness="0">
+
+                    <!-- Summary Tab -->
+                    <TabItem Name="TabItemSummary" Header="Summary" Width="90">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Key Metrics -->
+                            <WrapPanel Grid.Row="0" Margin="5">
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Net Profit" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockNetProfit" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Net Profit %" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockNetProfitPercent" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Sharpe Ratio" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockSharpe" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Profit Factor" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockProfitFactor" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Max Drawdown %" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockMaxDrawdown" FontSize="16" FontWeight="Bold" Foreground="OrangeRed" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Win Rate" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockWinRate" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Total Trades" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockTotalTrades" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border BorderBrush="#FF555555" BorderThickness="1" CornerRadius="3" Margin="3" Padding="8,5" MinWidth="110">
+                                    <StackPanel>
+                                        <TextBlock Text="Recovery Factor" FontSize="10" Foreground="Gray"/>
+                                        <TextBlock Name="TextBlockRecoveryFactor" FontSize="16" FontWeight="Bold" Foreground="White" Text="-"/>
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+
+                            <!-- Mini Equity Chart -->
+                            <WindowsFormsHost Grid.Row="1" Name="HostMiniEquity" Margin="5"/>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Full Statistics Tab -->
+                    <TabItem Name="TabItemFullStats" Header="Statistics" Width="90">
+                        <WindowsFormsHost Name="HostStatistics" Margin="5"/>
+                    </TabItem>
+
+                    <!-- Positions Tab -->
+                    <TabItem Name="TabItemPositions" Header="Positions" Width="90">
+                        <WindowsFormsHost Name="HostPositions" Margin="5"/>
+                    </TabItem>
+
+                </TabControl>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

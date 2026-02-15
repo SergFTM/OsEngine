@@ -1,0 +1,65 @@
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: osengine
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Node.js API gateway
+  api:
+    build: ./api
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/osengine?schema=public
+      JWT_SECRET: osengine-jwt-secret-change-in-production
+      GRPC_HOST: host.docker.internal:5050
+      PORT: "3000"
+      AI_URL: http://ai:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Python AI module
+  ai:
+    build: ./ai
+    ports:
+      - "8000:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NODE_API_URL: http://api:3000
+      NODE_API_EMAIL: demo@osengine.com
+      NODE_API_PASSWORD: demo123
+      AI_PORT: "8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # SvelteKit frontend
+  web:
+    build: ./web
+    ports:
+      - "5173:3000"
+    environment:
+      ORIGIN: http://localhost:5173
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

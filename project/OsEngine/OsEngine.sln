@@ -1,0 +1,41 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OsEngine", "OsEngine.csproj", "{751C218E-42BC-35D5-0503-5988DE237F0C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bin", "bin", "{C695CB73-81CB-8AFA-87D8-5BA7036879E6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Debug", "Debug", "{772965B8-E0CC-BF53-7BE7-76946CC38B76}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Custom", "Custom", "{F07C0238-BA2C-83B7-A52D-261DB99AED97}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomIndicators", "bin\Debug\Custom\Indicators\CustomIndicators.csproj", "{03259DB9-B8B0-0425-1A1A-465037A91430}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{751C218E-42BC-35D5-0503-5988DE237F0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{751C218E-42BC-35D5-0503-5988DE237F0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{751C218E-42BC-35D5-0503-5988DE237F0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{751C218E-42BC-35D5-0503-5988DE237F0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{03259DB9-B8B0-0425-1A1A-465037A91430}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{03259DB9-B8B0-0425-1A1A-465037A91430}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{03259DB9-B8B0-0425-1A1A-465037A91430}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{03259DB9-B8B0-0425-1A1A-465037A91430}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{772965B8-E0CC-BF53-7BE7-76946CC38B76} = {C695CB73-81CB-8AFA-87D8-5BA7036879E6}
+		{F07C0238-BA2C-83B7-A52D-261DB99AED97} = {772965B8-E0CC-BF53-7BE7-76946CC38B76}
+		{03259DB9-B8B0-0425-1A1A-465037A91430} = {F07C0238-BA2C-83B7-A52D-261DB99AED97}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {63CBC6B3-0D28-438B-9863-22B3838C51C4}
+	EndGlobalSection
+EndGlobal

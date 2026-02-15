@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TRADER
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(TRADER)
+  apiKeys   ApiKey[]
+  sessions  ChatSession[]
+  createdAt DateTime @default(now())
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model SecurityRecord {
+  id        String @id @default(uuid())
+  name      String
+  nameFull  String?
+  nameClass String?
+  nameId    String?
+  exchange  String?
+  priceStep Float  @default(0)
+  lot       Float  @default(1)
+  serverId  Int
+
+  @@unique([name, serverId])
+}
+
+model CandleRecord {
+  id           String   @id @default(uuid())
+  securityName String
+  serverId     Int
+  timeFrame    String
+  timeStart    DateTime
+  open         Float
+  high         Float
+  low          Float
+  close        Float
+  volume       Float
+
+  @@unique([securityName, serverId, timeFrame, timeStart])
+  @@index([securityName, serverId, timeFrame])
+}
+
+model OrderRecord {
+  id              String    @id @default(uuid())
+  numberUser      Int
+  numberMarket    String?
+  securityName    String
+  portfolioNumber String?
+  side            String
+  price           Float
+  priceReal       Float     @default(0)
+  volume          Float
+  volumeExecute   Float     @default(0)
+  state           String
+  orderType       String
+  comment         String?
+  serverId        Int
+  timeCreate      DateTime
+  timeDone        DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model MyTradeRecord {
+  id                String   @id @default(uuid())
+  numberTrade       String
+  numberOrderParent String?
+  securityName      String
+  side              String
+  price             Float
+  volume            Float
+  serverId          Int
+  time              DateTime
+  createdAt         DateTime @default(now())
+}
+
+model BotInstance {
+  id           String   @id @default(uuid())
+  strategyName String
+  instanceName String   @unique
+  isActive     Boolean  @default(false)
+  parameters   Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ServerInstance {
+  id           String   @id @default(uuid())
+  serverType   String
+  displayName  String
+  state        String   @default("Disconnect")
+  apiKey       String   @default("")
+  secretKey    String   @default("")
+  extraParams  Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AiSignal {
+  id           String   @id @default(uuid())
+  securityName String
+  type         String
+  confidence   Float
+  analysis     Json
+  createdAt    DateTime @default(now())
+}
+
+model ChatSession {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  createdAt DateTime    @default(now())
+}
